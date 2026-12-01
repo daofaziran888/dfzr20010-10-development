@@ -94,5 +94,35 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    entry, message = service.run_action(
+        entry_id, payload.action.strip(), payload.values)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+@router.get("/score_entry/{entry_id}/signoff", response_model=dict)
+def score_signoff(entry_id: int) -> dict[str, Any]:
+    """查回某条成绩的原签报人：换班不得改写当时裁判。"""
+    from app.services.score_entry import ScoreEntryService
+
+    sig = ScoreEntryService().signoff_of(entry_id)
+    if sig is None:
+        raise HTTPException(status_code=404, detail=f"成绩记录 {entry_id} 不存在或已归档")
+    return sig
+
+
+@router.post("/score_entry/{entry_id}/signoff", response_model=ActionResult)
+def confirm_score_signoff(entry_id: int, payload: EntryPayload) -> ActionResult:
+    """成绩确认：传签报回执（签报人/委托签报），由回执判定原裁判或替岗人签报。"""
+    from app.services.score_entry import ScoreEntryService
+
+    entry, message = ScoreEntryService().run_action(entry_id, "签报确认", payload.values)
+    return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+@router.get("/score_entry/todos/{referee}", response_model=PageResult[dict])
+def score_todos(referee: str) -> PageResult[dict]:
+    """裁判待办：同组成绩同时落在原裁判与委托替岗人的名下。"""
+    from app.services.score_entry import ScoreEntryService
+
+    items = ScoreEntryService().todos_for(referee)
+    return PageResult(items=items, total=len(items))

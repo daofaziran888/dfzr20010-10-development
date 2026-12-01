@@ -239,6 +239,18 @@ class ScoreEntryInput(Intake):
         alias='排名',
         default=None,
     )
+    field_9: str | None = Field(
+        alias='比赛组',
+        default=None,
+    )
+    field_10: str | None = Field(
+        alias='原裁判',
+        default=None,
+    )
+    field_11: str | None = Field(
+        alias='签报人',
+        default=None,
+    )
     field_5: str | None = Field(
         alias='登记编号',
         default=None,
@@ -653,6 +665,50 @@ class LegacyInput(Intake):
     )
 
 
+class RefereeDelegationInput(Intake):
+    '裁判组在签报委托中核对原裁判和替岗人，由负责人执行签发委托。'
+    field_1: str = Field(
+        alias='签报编号',
+        min_length=1,
+    )
+    field_2: str = Field(
+        alias='原裁判',
+        min_length=1,
+    )
+    field_3: str = Field(
+        alias='替岗人',
+        min_length=1,
+    )
+    field_4: str = Field(
+        alias='场次',
+        min_length=1,
+    )
+    field_5: str = Field(
+        alias='比赛组',
+        min_length=1,
+    )
+    field_6: str | None = Field(
+        alias='委托时间',
+        default=None,
+    )
+    field_7: str | None = Field(
+        alias='登记编号',
+        default=None,
+    )
+    field_8: str | None = Field(
+        alias='负责人',
+        default=None,
+    )
+    field_9: str | None = Field(
+        alias='生效版本',
+        default=None,
+    )
+    field_10: str | None = Field(
+        alias='备注说明',
+        default=None,
+    )
+
+
 PAYLOADS = {
     'sport_event': SportEventInput,
     'venue_plan': VenuePlanInput,
@@ -660,6 +716,7 @@ PAYLOADS = {
     'team_roster': TeamRosterInput,
     'athlete': AthleteInput,
     'referee': RefereeInput,
+    'referee_delegation': RefereeDelegationInput,
     'score_entry': ScoreEntryInput,
     'ranking': RankingInput,
     'protest': ProtestInput,

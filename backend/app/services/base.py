@@ -77,9 +77,15 @@ class BaseModuleService:
         """子类可覆盖：创建后的跨模块联动操作。"""
         pass
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str,
+                   values: dict[str, Any] | None = None) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
+            self._prepare_action(values or {})
             return self._run_action(entry_id, action)
+
+    def _prepare_action(self, values: dict[str, Any]) -> None:
+        """子类可覆盖：动作入参进入事务快照前先校验，避免半截写入。"""
+        pass
 
     def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
